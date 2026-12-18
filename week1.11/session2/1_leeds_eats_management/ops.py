@@ -38,7 +38,16 @@ def busiest_restaurants(conn):
 
     Shows each restaurant's name and number of orders, busiest first.
     """
-    print("Not written yet.")
+    query = """
+        SELECT r.name, count(*)
+        FROM restaurants r JOIN orders o ON r.restaurant_id = o.restaurant_id
+        GROUP BY o.restaurant_id
+        ORDER BY count(*) DESC
+        LIMIT 5
+    """
+    rows = conn.execute(query).fetchall()
+    for name, count in rows:
+        print(f"  {count:>5}  {name}")
 
 
 def orders_waiting_for_a_driver(conn):
@@ -47,7 +56,20 @@ def orders_waiting_for_a_driver(conn):
     Shows the order ID, the restaurant's name and the order time, oldest
     first, so the longest-waiting orders are at the top.
     """
-    print("Not written yet.")
+    query = """
+        SELECT o.order_id, r.name, order_time
+        FROM orders o JOIN restaurants r ON o.restaurant_id = r.restaurant_id
+        WHERE driver_id IS NULL
+        ORDER BY order_time
+    """
+    rows = conn.execute(query).fetchall()
+    max_len = 0
+    for order_id, name, order_time in rows:
+        if len(name) > max_len:
+            max_len = len(name)
+
+    for order_id, name, order_time in rows:
+        print(f"  {order_id:>4}  {name:>{max_len}}  {order_time}")
 
 
 def assign_driver(conn):
@@ -57,7 +79,20 @@ def assign_driver(conn):
     change. Confirms it worked. If the order or driver doesn't exist, tells
     the user instead of crashing.
     """
-    print("Not written yet.")
+    order_id = input("order_ID: ")
+    driver_id = input("driver_ID: ")
+
+    try:
+        conn.execute(f"""
+            UPDATE orders
+            SET driver_id = {driver_id}
+            WHERE order_id = {order_id}
+        """)
+        conn.commit()
+    except:
+        print("The driver_id or order_id does not exist.")
+        return
+    print("success")
 
 
 def mark_delivered(conn):
@@ -66,7 +101,19 @@ def mark_delivered(conn):
     Asks for an order ID, updates it and saves the change. If no order has
     that ID, tells the user nothing was changed.
     """
-    print("Not written yet.")
+    order_id = input("order_id: ")
+    query = f"""
+        UPDATE orders
+        SET status = 'delivered'
+        WHERE order_id = {order_id}    
+    """
+    try:
+        conn.execute(query)
+        conn.commit()
+    except:
+        print("no order has that ID --> nothing was changed")
+        return
+    print("success")
 
 
 def add_menu_item(conn):
@@ -76,7 +123,18 @@ def add_menu_item(conn):
     vegetarian. Adds the dish, saves it and shows its new item ID. If the
     restaurant doesn't exist or the price isn't above 0, tells the user.
     """
-    print("Not written yet.")
+    restaurant_id = input("restaurant_ID: ")
+    dish = input("name of dish: ")
+    price = input("price: ")
+    isvegetarian = input("vegetarian? [1/0]: ")
+
+    query = """
+        select item_id
+        FROM menu_items
+        ORDER BY item_id DESC
+        LIMIT 1
+        """
+    item_id = conn.execute(query).fetchall()[0]9
 
 
 MENU = [
